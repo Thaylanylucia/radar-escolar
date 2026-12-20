@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Escolar — Concursos & Dicas de Estudo</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f4f7ff;
+      --muted: #b7c2df;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 15%, rgba(124,92,255,.28), transparent 40%),
+                  radial-gradient(circle at 85% 20%, rgba(0,212,255,.22), transparent 40%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 22px;
+      animation: fadeUp .5s ease both;
+    }
+    header h1 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); margin-bottom: 8px; }
+    header p { color: var(--muted); line-height: 1.5; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin: 18px 0 22px;
+    }
+    button, .tab {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform .15s ease, background .2s ease, border-color .2s ease;
+    }
+    button:hover, .tab:hover { transform: translateY(-2px); border-color: var(--accent-2); }
+    .tab.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #070b16;
+      border-color: transparent;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px rgba(0,0,0,.28);
+    }
+    .badge {
+      align-self: flex-start;
+      font-size: .78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .open { background: rgba(34,197,94,.18); color: #86efac; border: 1px solid rgba(34,197,94,.4); }
+    .soon { background: rgba(245,158,11,.18); color: #fcd34d; border: 1px solid rgba(245,158,11,.4); }
+    .alert-btn.active {
+      background: var(--ok);
+      color: #06210f;
+      border-color: transparent;
+    }
+    .tips { display: none; }
+    .tips.active { display: grid; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px;
+      background: #131b36; border: 1px solid var(--accent-2);
+      color: var(--text); padding: 12px 18px; border-radius: 14px;
+      opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+      transform: translateY(10px);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Radar Escolar</h1>
+      <p>Escolha quais concursos e programas você quer acompanhar para ativar seu alerta aqui no site, além de dicas práticas de estudo e inglês.</p>
+    </header>
+
+    <div class="toolbar">
+      <button class="tab active" data-view="radar">Concursos & Alertas</button>
+      <button class="tab" data-view="tips">Dicas de Estudo</button>
+      <button id="push-btn">Ativar notificação do navegador</button>
+    </div>
+
+    <section id="radar" class="grid"></section>
+
+    <section id="tips" class="grid tips">
+      <article class="card">
+        <h3>Inglês no dia a dia</h3>
+        <p style="color:var(--muted)">Faça shadowing em trechos curtos, leia em voz alta e anote expressões úteis em vez de traduzir palavra por palavra.</p>
+      </article>
+      <article class="card">
+        <h3>Base de exatas & lógica</h3>
+        <p style="color:var(--muted)">Resolva problemas antigos toda semana e explique o raciocínio em voz alta para fixar.</p>
+      </article>
+      <article class="card">
+        <h3>Portfólio de projetos</h3>
+        <p style="color:var(--muted)">Publique seus projetos no GitHub Pages e registre o impacto real que eles tiveram na escola.</p>
+      </article>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const items = [
+      { id: 'enem', title: 'ENEM', status: 'soon', label: 'Aguardando edital', desc: 'Acompanhe prazos de inscrição, isenção e cronograma.' },
+      { id: 'gem', title: 'Ganhe o Mundo', status: 'open', label: 'Monitorar ciclo', desc: 'Programa de intercâmbio estadual — salve para receber aviso.' },
+      { id: 'obmep', title: 'OBMEP', status: 'soon', label: 'Em breve', desc: 'Olimpíada de Matemática para escolas públicas.' },
+      { id: 'obi', title: 'OBI', status: 'soon', label: 'Em breve', desc: 'Olimpíada Brasileira de Informática.' }
+    ];
+
+    const saved = JSON.parse(localStorage.getItem('radar_alerts') || '[]');
+    const radarEl = document.getElementById('radar');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function render() {
+      radarEl.innerHTML = items.map(item => {
+        const active = saved.includes(item.id);
+        return `
+          <article class="card">
+            <span class="badge ${item.status}">${item.label}</span>
+            <h3>${item.title}</h3>
+            <p style="color:var(--muted)">${item.desc}</p>
+            <button class="alert-btn ${active ? 'active' : ''}" data-id="${item.id}">
+              ${active ? 'Alerta ativado ✓' : 'Quero ser notificado'}
+            </button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    radarEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.alert-btn');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const idx = saved.indexOf(id);
+      if (idx >= 0) {
+        saved.splice(idx, 1);
+        showToast('Alerta removido.');
+      } else {
+        saved.push(id);
+        showToast('Alerta salvo neste navegador!');
+      }
+      localStorage.setItem('radar_alerts', JSON.stringify(saved));
+      render();
+    });
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const view = tab.dataset.view;
+        document.getElementById('radar').style.display = view === 'radar' ? 'grid' : 'none';
+        document.getElementById('tips').classList.toggle('active', view === 'tips');
+      });
+    });
+
+    document.getElementById('push-btn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        return showToast('Seu navegador não suporta notificações locais.');
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        new Notification('Radar Escolar', { body: 'Notificações ativadas para os concursos escolhidos!' });
+      } else {
+        showToast('Permissão não concedida; seus alertas continuam salvos.');
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
